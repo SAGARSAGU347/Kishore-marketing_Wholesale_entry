@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Kishore Marketing — Billing</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body { font-family: 'Inter', Arial, sans-serif; background: #f0f2f5; padding: 30px 20px; margin: 0; min-height: 100vh; }
+    .container { max-width: 980px; margin: auto; background: white; border-radius: 16px; box-shadow: 0 4px 24px rgba(0,0,0,0.09); overflow: visible; }
+
+    /* HEADER */
+    .header { background: linear-gradient(135deg, #c1121f 0%, #8b0d15 100%); border-radius: 16px 16px 0 0; padding: 22px 30px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .header-brand { color: white; }
+    .header-brand .brand-name { font-size: 22px; font-weight: 700; }
+    .header-brand .brand-sub { font-size: 11px; color: rgba(255,255,255,0.7); letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
+    .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .header-title { font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.85); letter-spacing: 3px; text-transform: uppercase; }
+    .header-date { display: flex; align-items: center; gap: 6px; }
+    .header-date label { font-size: 11px; color: rgba(255,255,255,0.65); letter-spacing: 1px; text-transform: uppercase; }
+    .header-date input[type="date"] { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); border-radius: 6px; color: white; font-size: 13px; font-weight: 600; font-family: 'Inter', Arial, sans-serif; padding: 4px 10px; outline: none; cursor: pointer; }
+    .header-date input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1) opacity(0.7); cursor: pointer; }
+
+    .body-pad { padding: 24px 30px 28px; }
+
+    /* CUSTOMER BLOCK */
+    .customer-block { background: #fafafa; border: 1px solid #e8e8e8; border-radius: 10px; padding: 16px 18px; margin-bottom: 20px; position: relative; }
+    .customer-block-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .customer-block-title { font-size: 11px; font-weight: 600; color: #c1121f; letter-spacing: 1.5px; text-transform: uppercase; }
+
+    /* Customer name with autocomplete */
+    .customer-name-wrap { position: relative; margin-bottom: 10px; }
+    .customer-name-wrap input { border: none; border-bottom: 1.5px solid #e0e0e0; outline: none; background: transparent; font-size: 17px; font-weight: 700; color: #111; width: 100%; padding: 4px 0; font-family: 'Inter', Arial, sans-serif; transition: border-color 0.2s; }
+    .customer-name-wrap input:focus { border-color: #c1121f; }
+    .customer-name-wrap input::placeholder { color: #bbb; font-weight: 400; font-size: 15px; }
+
+    .customer-suggestions { position: absolute; top: calc(100% + 4px); left: 0; width: 100%; background: white; border: 1px solid #ddd; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.13); z-index: 9999; max-height: 230px; overflow-y: auto; display: none; }
+    .cust-item { padding: 10px 14px; cursor: pointer; border-bottom: 1px solid #f2f2f2; transition: background 0.1s; }
+    .cust-item:last-child { border-bottom: none; }
+    .cust-item .cn { font-weight: 700; font-size: 14px; color: #111; }
+    .cust-item .cd { font-size: 11px; color: #888; margin-top: 2px; }
+    .cust-item:hover { background: #c1121f; }
+    .cust-item:hover .cn, .cust-item:hover .cd { color: white; }
+
+    .customer-address-row { margin-bottom: 10px; }
+    .customer-address-row textarea { width: 100%; border: 1px solid #e0e0e0; border-radius: 7px; outline: none; background: white; font-size: 13px; color: #333; font-family: 'Inter', Arial, sans-serif; padding: 8px 12px; resize: none; height: 56px; line-height: 1.5; transition: border-color 0.2s; }
+    .customer-address-row textarea:focus { border-color: #c1121f; }
+    .customer-address-row textarea::placeholder { color: #bbb; }
+
+    .customer-gst-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+    .gst-field { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 130px; }
+    .gst-field label { font-size: 10px; font-weight: 600; color: #888; letter-spacing: 1px; text-transform: uppercase; }
+    .gst-field input { border: 1px solid #e0e0e0; border-radius: 6px; outline: none; background: white; font-size: 13px; font-weight: 600; color: #222; font-family: 'Inter', Arial, sans-serif; padding: 7px 10px; transition: border-color 0.2s; text-transform: uppercase; }
+    .gst-field input:focus { border-color: #c1121f; }
+    .gst-field input::placeholder { text-transform: none; color: #bbb; font-weight: 400; }
+
+    .save-cust-btn { padding: 7px 14px; font-size: 12px; font-weight: 600; background: #1a7f3c; color: white; border: none; border-radius: 6px; cursor: pointer; font-family: 'Inter', Arial, sans-serif; white-space: nowrap; transition: background 0.2s; }
+    .save-cust-btn:hover { background: #145e2d; }
+
+    /* DASHBOARD */
+    .dashboard { background: #fafafa; padding: 16px 18px; border-radius: 10px; border: 1px solid #e8e8e8; margin-bottom: 22px; }
+    .dashboard-header { font-size: 11px; font-weight: 600; color: #888; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 12px; }
+    .dashboard-inputs { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .dashboard-inputs input { padding: 9px 13px; border: 1px solid #ddd; border-radius: 7px; font-size: 14px; background: white; font-family: 'Inter', Arial, sans-serif; outline: none; transition: border 0.2s; }
+    .dashboard-inputs input:focus { border-color: #c1121f; }
+    #dashboardProduct { width: 200px; }
+    #dashboardRate { width: 120px; }
+    #savedProductsList { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .saved-product { background: white; border: 1px solid #e0e0e0; padding: 6px 10px; border-radius: 6px; display: flex; align-items: center; gap: 8px; font-size: 13px; color: #333; }
+    .saved-product button { padding: 3px 8px; font-size: 11px; border-radius: 4px; }
+
+    /* BUTTONS */
+    button { padding: 9px 16px; border: none; background: #c1121f; color: white; border-radius: 7px; cursor: pointer; font-size: 13px; font-weight: 600; font-family: 'Inter', Arial, sans-serif; transition: background 0.2s; }
+    button:hover { background: #950d17; }
+    .delete-btn { background: #888; }
+    .delete-btn:hover { background: #444; }
+    .edit-btn { background: #1a7f3c; }
+    .edit-btn:hover { background: #145e2d; }
+
+    /* TABLE */
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { background: #1a1a1a; }
+    th { color: white; padding: 11px 12px; font-size: 11px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; text-align: center; }
+    th:first-child { border-radius: 8px 0 0 8px; }
+    th:last-child { border-radius: 0 8px 8px 0; }
+
+    .item-row td { border-bottom: 1px solid #f0f0f0; padding: 5px 8px; text-align: center; position: relative; overflow: visible; background: white; }
+    .item-row:last-child td { border-bottom: none; }
+    .item-row td.product-td { text-align: left; }
+    .sl-cell { font-size: 13px; font-weight: 600; color: #999; }
+    .item-row td input { width: 100%; padding: 8px 10px; border: 1px solid transparent; border-radius: 6px; outline: none; background: transparent; text-align: center; font-size: 14px; font-family: 'Inter', Arial, sans-serif; color: #222; transition: border 0.15s, background 0.15s; }
+    .item-row td.product-td input { text-align: left; }
+    .item-row td input:focus { border-color: #c1121f; background: #fff7f7; }
+    .item-row td.total-cell { font-weight: 600; font-size: 14px; color: #111; }
+
+    /* PRODUCT SUGGESTIONS */
+    .suggestions { position: fixed; width: 240px; background: white; border: 1px solid #ddd; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); z-index: 999999; max-height: 220px; overflow-y: auto; display: none; }
+    .suggestion-item { padding: 10px 14px; text-align: left; cursor: pointer; font-size: 13px; border-bottom: 1px solid #f2f2f2; transition: background 0.1s; }
+    .suggestion-item:last-child { border-bottom: none; }
+    .suggestion-item.active, .suggestion-item:hover { background: #c1121f; color: white; }
+    .suggestion-item.active small, .suggestion-item:hover small { color: rgba(255,255,255,0.8); }
+
+    /* ADD ITEM */
+    .add-item-area { margin-top: 14px; }
+    .add-item-area button { background: transparent; color: #c1121f; border: 1.5px dashed #c1121f; padding: 8px 18px; font-size: 13px; }
+    .add-item-area button:hover { background: #fff0f1; }
+
+    /* TOTAL BOX */
+    .total-box { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 20px; padding: 16px 20px; background: #1a1a1a; border-radius: 10px; }
+    .total-box .total-label { font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.6); letter-spacing: 1.5px; text-transform: uppercase; }
+    .total-box .total-amount { font-size: 32px; font-weight: 700; color: white; }
+    .total-box .currency { font-size: 18px; color: #c1121f; font-weight: 700; }
+
+    /* SIGNATURE */
+    .signature-box { margin-top: 24px; display: flex; justify-content: flex-end; }
+    .signature-area { text-align: right; }
+    .signature-line { border-top: 1.5px solid #999; margin-bottom: 6px; width: 180px; margin-left: auto; }
+    .signature-name { font-size: 15px; font-weight: 700; color: #111; }
+    .signature-title { font-size: 11px; color: #888; letter-spacing: 1.5px; text-transform: uppercase; margin-top: 2px; }
+
+    .bottom-buttons { margin-top: 20px; display: flex; justify-content: flex-end; }
+    .bottom-buttons button { padding: 11px 24px; font-size: 14px; }
+
+    /* ====== PRINT ====== */
+    @media print {
+      @page { size: A4; margin: 12mm 14mm; }
+      body { background: white; padding: 0; margin: 0; }
+      .dashboard, .bottom-buttons, .add-item-area, .customer-block-header .save-cust-btn, .customer-suggestions { display: none !important; }
+      .container { box-shadow: none !important; border-radius: 0 !important; max-width: 100%; }
+      .body-pad { padding: 12px 0 0; }
+
+      .header { background: white !important; border-bottom: 2px solid #c1121f; border-radius: 0 !important; padding: 10px 2px 12px; }
+      .header-brand .brand-name { color: #c1121f !important; font-size: 18px; }
+      .header-brand .brand-sub { color: #888 !important; }
+      .header-title { color: #444 !important; }
+      .header-date label { color: #888 !important; }
+      .header-date input[type="date"] { background: transparent !important; border: none !important; color: #333 !important; font-weight: 700; padding: 0; }
+      .header-date input[type="date"]::-webkit-calendar-picker-indicator { display: none; }
+
+      .customer-block { border: none; background: transparent; padding: 10px 0 8px; margin-bottom: 8px; }
+      .customer-block-title { color: #c1121f !important; }
+      .customer-name-wrap input { font-size: 15px; border-bottom: none !important; font-weight: 700; }
+      .customer-address-row textarea { border: none !important; background: transparent !important; padding: 0; height: auto; font-size: 12px; }
+      .gst-field input { border: none !important; background: transparent !important; padding: 2px 0; font-size: 12px; }
+      .gst-field label { font-size: 9px; }
+      .customer-gst-row { gap: 20px; }
+
+      thead tr { background: #f0f0f0 !important; }
+      th { color: #222 !important; padding: 8px 10px; font-size: 10px; border-top: 1.5px solid #ccc; border-bottom: 1.5px solid #ccc; }
+      th:first-child { border-left: 1.5px solid #ccc; border-radius: 0; }
+      th:last-child { border-right: 1.5px solid #ccc; border-radius: 0; }
+      .item-row td { padding: 6px 10px; border-bottom: 1px solid #e8e8e8; }
+      .item-row td input { font-size: 12px; font-weight: 500; color: #111; border: none !important; background: transparent !important; pointer-events: none; padding: 0; }
+      .item-row td.total-cell { font-size: 12px; }
+      .sl-cell { font-size: 12px; color: #666; }
+      #billTable th:last-child, #billTable td:last-child { display: none !important; }
+
+      .total-box { margin-top: 10px; padding: 10px 14px; background: transparent !important; border-top: 2px solid #c1121f; border-bottom: 2px solid #c1121f; border-radius: 0; }
+      .total-box .total-label { color: #555 !important; font-size: 11px; }
+      .total-box .total-amount { font-size: 22px; color: #111 !important; }
+      .total-box .currency { color: #c1121f !important; }
+
+      .signature-box { margin-top: 28px; }
+      .signature-name { font-size: 13px; }
+      .signature-title { font-size: 10px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="header-brand">
+      <div class="brand-name">Kishore Marketing</div>
+    </div>
+    <div class="header-right">
+      <div class="header-title">Invoice</div>
+      <div class="header-date">
+        <label>Date</label>
+        <input type="date" id="invoiceDate">
+      </div>
+    </div>
+  </div>
+
+  <div class="body-pad">
+
+    <!-- CUSTOMER BLOCK -->
+    <div class="customer-block">
+      <div class="customer-block-header">
+        <div class="customer-block-title">Bill To</div>
+        <button class="save-cust-btn" onclick="saveCustomer()">💾 Save Customer</button>
+      </div>
+
+      <div class="customer-name-wrap">
+        <input type="text" id="customerName" placeholder="Customer / Business Name"
+          oninput="showCustomerSuggestions(this)"
+          onkeydown="handleCustomerKey(event,this)"
+          onblur="closeCustomerSuggestions()"
+          autocomplete="off">
+        <div class="customer-suggestions" id="customerSuggestions"></div>
+      </div>
+
+      <div class="customer-address-row">
+        <textarea id="customerAddress" placeholder="Address (street, city, pincode)"></textarea>
+      </div>
+
+      <div class="customer-gst-row">
+        <div class="gst-field">
+          <label>Phone No.</label>
+          <input type="text" id="customerPhone" placeholder="e.g. 9876543210">
+        </div>
+        <div class="gst-field">
+          <label>GSTIN</label>
+          <input type="text" id="customerGST" placeholder="e.g. 29ABCDE1234F1Z5" maxlength="15">
+        </div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="dashboard">
+      <div class="dashboard-header">Manage Products</div>
+      <div class="dashboard-inputs">
+        <input type="text" id="dashboardProduct" placeholder="Product Name">
+        <input type="number" id="dashboardRate" placeholder="Rate (₹)">
+        <button onclick="saveDashboardProduct()">Save Product</button>
+      </div>
+      <div id="savedProductsList"></div>
+    </div>
+
+    <!-- TABLE -->
+    <table id="billTable">
+      <thead>
+        <tr>
+          <th style="width:4%;">Sl.</th>
+          <th style="width:38%;text-align:left;">Product</th>
+          <th style="width:13%;">Qty</th>
+          <th style="width:18%;">Rate (₹)</th>
+          <th style="width:15%;">Total (₹)</th>
+          <th style="width:12%;">Action</th>
+        </tr>
+      </thead>
+      <tbody id="billBody"></tbody>
+    </table>
+
+    <div class="add-item-area">
+      <button onclick="addItem()">+ Add Item</button>
+    </div>
+
+    <div class="total-box">
+      <span class="total-label">Grand Total</span>
+      <span class="total-amount"><span class="currency">₹</span>&nbsp;<span id="grandTotal">0</span></span>
+    </div>
+
+    <div class="signature-box">
+      <div class="signature-area">
+        <div class="signature-line"></div>
+        <div class="signature-name">Kishore Marketing</div>
+        <div class="signature-title">Authorized Signature</div>
+      </div>
+    </div>
+
+    <div class="bottom-buttons">
+      <button onclick="printBill()">🖨 Print Invoice</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let productList  = JSON.parse(localStorage.getItem("dashboardProducts")) || [];
+let customerList = JSON.parse(localStorage.getItem("savedCustomers"))    || [];
+
+/* Today's date */
+(function() {
+  const t = new Date();
+  document.getElementById('invoiceDate').value =
+    `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+})();
+
+/* ── CUSTOMER SAVE / LOAD ── */
+function saveCustomer() {
+  const name    = document.getElementById('customerName').value.trim();
+  const address = document.getElementById('customerAddress').value.trim();
+  const phone   = document.getElementById('customerPhone').value.trim();
+  const gst     = document.getElementById('customerGST').value.trim();
+  if (!name) { alert('Enter customer name to save.'); return; }
+
+  const existing = customerList.find(c => c.name.toLowerCase() === name.toLowerCase());
+  if (existing) {
+    existing.address = address; existing.phone = phone; existing.gst = gst;
+    alert('Customer updated!');
+  } else {
+    customerList.push({ name, address, phone, gst });
+    alert('Customer saved!');
+  }
+  localStorage.setItem('savedCustomers', JSON.stringify(customerList));
+}
+
+function showCustomerSuggestions(input) {
+  const val = input.value.toLowerCase();
+  const box = document.getElementById('customerSuggestions');
+  box.innerHTML = '';
+  if (!val) { box.style.display = 'none'; return; }
+  const filtered = customerList.filter(c => c.name.toLowerCase().includes(val));
+  if (!filtered.length) { box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  filtered.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'cust-item';
+    div.innerHTML = `<div class="cn">${c.name}</div><div class="cd">${[c.phone, c.address].filter(Boolean).join(' · ')}</div>`;
+    div.onmousedown = (e) => { e.preventDefault(); fillCustomer(c); };
+    box.appendChild(div);
+  });
+}
+
+function fillCustomer(c) {
+  document.getElementById('customerName').value    = c.name;
+  document.getElementById('customerAddress').value = c.address || '';
+  document.getElementById('customerPhone').value   = c.phone   || '';
+  document.getElementById('customerGST').value     = c.gst     || '';
+  document.getElementById('customerSuggestions').style.display = 'none';
+}
+
+function handleCustomerKey(e, input) {
+  const box   = document.getElementById('customerSuggestions');
+  const items = box.querySelectorAll('.cust-item');
+  const isOpen = box.style.display === 'block' && items.length;
+  if (e.key === 'Escape') { box.style.display = 'none'; return; }
+  if (!isOpen) return;
+  let idx = Array.from(items).findIndex(i => i.classList.contains('active'));
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    if (idx < items.length - 1) idx++; else idx = 0;
+    items.forEach(i => i.classList.remove('active'));
+    items[idx].classList.add('active');
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    if (idx > 0) idx--; else idx = items.length - 1;
+    items.forEach(i => i.classList.remove('active'));
+    items[idx].classList.add('active');
+  } else if (e.key === 'Enter' && idx >= 0) {
+    e.preventDefault();
+    items[idx].dispatchEvent(new MouseEvent('mousedown'));
+  }
+}
+
+function closeCustomerSuggestions() {
+  setTimeout(() => { document.getElementById('customerSuggestions').style.display = 'none'; }, 150);
+}
+
+/* ── TABLE NAVIGATION ── */
+function getAllInputs() {
+  return Array.from(document.querySelectorAll('.item-row input.product, .item-row input.qty, .item-row input.rate'));
+}
+
+function moveToCell(currentInput, dir) {
+  const all = getAllInputs();
+  const idx = all.indexOf(currentInput);
+  const next = all[idx + dir];
+  if (next) { next.focus(); next.select && next.select(); }
+  else if (dir === 1) { addItem(); const f = getAllInputs(); f[f.length - 3].focus(); }
+}
+
+function renumberRows() {
+  document.querySelectorAll('.item-row').forEach((row, i) => {
+    const sl = row.querySelector('.sl-cell'); if (sl) sl.innerText = i + 1;
+  });
+}
+
+/* ── ADD ITEM ── */
+function addItem(product='', qty='', rate='') {
+  const tbody = document.getElementById("billBody");
+  const row = tbody.insertRow();
+  row.className = "item-row";
+  row.innerHTML = `
+    <td class="sl-cell">${tbody.rows.length}</td>
+    <td class="product-td">
+      <input type="text" class="product" placeholder="Product name" value="${product}"
+        oninput="showSuggestions(this)" onkeydown="handleProductKey(event,this)"
+        onblur="closeAllSuggestions()" autocomplete="off">
+      <div class="suggestions"></div>
+    </td>
+    <td><input type="number" class="qty" placeholder="0" value="${qty}" oninput="calculate()" onkeydown="handleCellKey(event,this)"></td>
+    <td><input type="number" class="rate" placeholder="0.00" value="${rate}" oninput="calculate()" onkeydown="handleCellKey(event,this)"></td>
+    <td class="total-cell">—</td>
+    <td><button class="delete-btn" onclick="deleteRow(this)">Delete</button></td>
+  `;
+  calculate();
+}
+
+function handleCellKey(e, input) {
+  if (e.key === 'Enter') { e.preventDefault(); moveToCell(input, 1); }
+}
+
+function handleProductKey(e, input) {
+  const box = input.parentElement.querySelector(".suggestions");
+  const items = box.querySelectorAll(".suggestion-item");
+  const isOpen = box.style.display === 'block' && items.length;
+  if (e.key === 'ArrowDown') {
+    e.preventDefault(); if (!isOpen) return;
+    const idx = getActiveIdx(items); setActive(items, idx < items.length-1 ? idx+1 : 0);
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault(); if (!isOpen) return;
+    const idx = getActiveIdx(items); setActive(items, idx > 0 ? idx-1 : items.length-1);
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    if (isOpen) { const idx = getActiveIdx(items); if (idx >= 0) items[idx].dispatchEvent(new MouseEvent('mousedown')); else { box.style.display='none'; moveToCell(input,1); } }
+    else moveToCell(input, 1);
+  } else if (e.key === 'Escape') { box.style.display = 'none'; }
+}
+
+function getActiveIdx(items) { return Array.from(items).findIndex(i => i.classList.contains('active')); }
+function setActive(items, idx) { items.forEach(i => i.classList.remove('active')); items[idx].classList.add('active'); items[idx].scrollIntoView({ block:'nearest' }); }
+
+function showSuggestions(input) {
+  const value = input.value.toLowerCase();
+  const box = input.parentElement.querySelector(".suggestions");
+  box.innerHTML = "";
+  if (!value) { box.style.display="none"; return; }
+  const filtered = productList.filter(p => p.name.toLowerCase().includes(value));
+  if (!filtered.length) { box.style.display="none"; return; }
+  const rect = input.getBoundingClientRect();
+  box.style.top  = (rect.bottom + 2) + 'px';
+  box.style.left = rect.left + 'px';
+  box.style.display = "block";
+  filtered.forEach(product => {
+    const div = document.createElement("div");
+    div.className = "suggestion-item";
+    div.innerHTML = `<strong>${product.name}</strong><br><small>₹${product.rate}</small>`;
+    div.onmousedown = (e) => { e.preventDefault(); selectProduct(product, input, box); };
+    box.appendChild(div);
+  });
+}
+
+function closeAllSuggestions() {
+  setTimeout(() => { document.querySelectorAll('.suggestions').forEach(b => b.style.display='none'); }, 150);
+}
+
+function selectProduct(product, input, box) {
+  input.value = product.name;
+  const row = input.closest(".item-row");
+  row.querySelector(".rate").value = product.rate;
+  box.style.display = "none";
+  calculate();
+  setTimeout(() => row.querySelector(".qty").focus(), 0);
+}
+
+/* ── CALCULATE ── */
+function calculate() {
+  let grandTotal = 0;
+  document.querySelectorAll(".item-row").forEach(row => {
+    const productName = row.querySelector(".product").value.trim();
+    const qty  = Number(row.querySelector(".qty").value);
+    const rate = Number(row.querySelector(".rate").value);
+    const totalCell = row.querySelector(".total-cell");
+    if (productName && rate > 0) {
+      const exists = productList.find(p => p.name.toLowerCase() === productName.toLowerCase());
+      if (!exists) { productList.push({ name: productName, rate }); localStorage.setItem("dashboardProducts", JSON.stringify(productList)); renderSavedProducts(); }
+    }
+    if (qty > 0 && rate > 0) { const t = qty*rate; totalCell.innerText = t.toLocaleString('en-IN'); grandTotal += t; }
+    else { totalCell.innerText = "—"; }
+  });
+  document.getElementById("grandTotal").innerText = grandTotal.toLocaleString('en-IN');
+}
+
+/* ── DASHBOARD ── */
+function saveDashboardProduct() {
+  const product = document.getElementById("dashboardProduct").value.trim();
+  const rate    = document.getElementById("dashboardRate").value;
+  if (!product || !rate) return;
+  const existing = productList.find(p => p.name.toLowerCase() === product.toLowerCase());
+  if (existing) { existing.rate = rate; alert("Product Updated"); }
+  else { productList.push({ name: product, rate }); alert("Product Saved"); }
+  localStorage.setItem("dashboardProducts", JSON.stringify(productList));
+  renderSavedProducts();
+  document.getElementById("dashboardProduct").value = '';
+  document.getElementById("dashboardRate").value = '';
+}
+
+function renderSavedProducts() {
+  const box = document.getElementById("savedProductsList");
+  box.innerHTML = "";
+  productList.forEach((product, index) => {
+    const div = document.createElement("div");
+    div.className = "saved-product";
+    div.innerHTML = `<span><strong>${product.name}</strong> — ₹${product.rate}</span>
+      <button class="edit-btn" onclick="editProduct(${index})">Edit</button>
+      <button class="delete-btn" onclick="deleteSavedProduct(${index})">Delete</button>`;
+    box.appendChild(div);
+  });
+}
+
+function editProduct(index) {
+  document.getElementById("dashboardProduct").value = productList[index].name;
+  document.getElementById("dashboardRate").value    = productList[index].rate;
+}
+
+function deleteSavedProduct(index) {
+  productList.splice(index, 1);
+  localStorage.setItem("dashboardProducts", JSON.stringify(productList));
+  renderSavedProducts();
+}
+
+function deleteRow(button) {
+  button.closest(".item-row").remove();
+  renumberRows(); calculate();
+}
+
+function printBill() {
+  document.querySelectorAll(".item-row").forEach(row => {
+    if (!row.querySelector(".qty").value || Number(row.querySelector(".qty").value) <= 0)
+      row.style.display = "none";
+  });
+  window.print();
+  document.querySelectorAll(".item-row").forEach(row => row.style.display = "");
+}
+
+renderSavedProducts();
+addItem();
+</script>
+</body>
+</html>
